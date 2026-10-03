@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Customer Reviews Collection
+    match /reviews/{reviewId} {
+      // Public can read only approved and visible reviews
+      allow read: if resource.data.approved == true && resource.data.visible == true;
+
+      // Customers can submit a new review only if approved and visible are false
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.review is string
+                    && request.resource.data.rating is number
+                    && request.resource.data.approved == false
+                    && request.resource.data.visible == false;
+
+      // Only authenticated users (Admin / Staff) can approve, hide or delete reviews
+      allow update, delete: if request.auth != null;
+    }
+
+    // Products Inventory Collection
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Partners Access Collection
+    match /partners/{partnerId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
